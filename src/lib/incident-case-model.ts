@@ -41,17 +41,25 @@ export function incidentCaseFromVerdict(board: IncidentBoard, now = new Date()):
 }
 
 export function isIncidentCase(value: unknown): value is IncidentCase {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Record<string, unknown>;
+  const analytics = candidate.linkedAnalytics;
   return Boolean(
-    value &&
-      typeof value === "object" &&
-      "id" in value &&
-      typeof value.id === "string" &&
-      "status" in value &&
-      value.status === "open" &&
-      "rootCause" in value &&
-      typeof value.rootCause === "string" &&
-      "linkedAnalytics" in value &&
-      value.linkedAnalytics &&
-      typeof value.linkedAnalytics === "object"
+    typeof candidate.id === "string" &&
+      typeof candidate.title === "string" &&
+      typeof candidate.status === "string" &&
+      ["open", "acknowledged", "mitigating", "resolved"].includes(candidate.status) &&
+      typeof candidate.assignee === "string" &&
+      typeof candidate.createdAt === "string" &&
+      typeof candidate.updatedAt === "string" &&
+      typeof candidate.rootCause === "string" &&
+      typeof candidate.recommendedAction === "string" &&
+      typeof candidate.confidence === "number" &&
+      Array.isArray(candidate.actionItems) &&
+      candidate.actionItems.every((item) => typeof item === "string") &&
+      Boolean(analytics && typeof analytics === "object" && !Array.isArray(analytics)) &&
+      typeof (analytics as Record<string, unknown>).topSuspect === "string" &&
+      Array.isArray((analytics as Record<string, unknown>).evidenceTaskIds) &&
+      ((analytics as Record<string, unknown>).evidenceTaskIds as unknown[]).every((id) => typeof id === "string")
   );
 }
