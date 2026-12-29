@@ -24,7 +24,7 @@
   "dependencies": {
     "@ai-sdk/openai": "^4.0.145",
     "@ai-sdk/react": "^4.0.218",
-    "@clickhouse/client": "^1.12.1",
+    "@clickhouse/client": "^1.26.0",
     "@trigger.dev/sdk": "^4.9.10",
     "ai": "^7.1.22",
     "next": "^16.5.3",
@@ -34,8 +34,8 @@
   },
   "devDependencies": {
     "@types/node": "^25.9.3",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "trigger.dev": "^4.9.10",
     "typescript": "^5.8.3"
   },
