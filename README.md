@@ -148,9 +148,30 @@ Suggested flow:
 7. Show Trigger.dev run traces.
 8. Close with the verdict/action card.
 
+## Checks and CI
+
+```bash
+pnpm typecheck
+pnpm test
+pnpm smoke
+pnpm build
+pnpm audit --audit-level=high
+```
+
+GitHub Actions runs these checks on Node 22 for pushes and pull requests to `main`. Actions are pinned by commit SHA, the workflow has read-only permissions, and Dependabot watches npm and GitHub Actions updates.
+
+## Security notes
+
+- Keep `.env.local` local. Only server code reads `CLICKHOUSE_*`, `TRIGGER_SECRET_KEY`, `TRIGGER_PROJECT_ID` and `OPENAI_API_KEY`. `.env.example` contains names only.
+- Live Trigger.dev chat is opt-in through `NEXT_PUBLIC_TRIGGER_CHAT_ENABLED=true`. The server action that mints a public chat token validates the session id and limits the token to that session for one hour.
+- Promoted incident records stay in the browser in localStorage and in a local `.clickfuse-data/incident-cases.json` file with owner-only permissions for server-side promotion. Server actions validate the board payload and reject payloads over 200 KB.
+- Streamed board data and stored incident records are validated before rendering. Invalid values are ignored instead of being trusted.
+- Response headers deny framing and set restrictive content-type, referrer and browser-permission policies.
+- The ClickHouse query path uses `readonly=2` and parameterized queries. The seed script uses a separate writable client and must run only against a demo database.
+
 ## Limitations
 
-This is a bounded Build Week prototype, not a general observability platform. The fixture mode is deterministic by design. The current implementation is optimized for one incident story and one supported board shape. It should not be described as autonomous root-cause proof for arbitrary production systems.
+This is a bounded Build Week prototype, not a general observability platform. The Trigger schemas accept window and service fields, but the current task bodies query the fixed demo window and fixture story. The local incident store is a single JSON file and has no concurrent-writer lock. Live mode needs its own Trigger.dev, OpenAI and ClickHouse accounts. The fixture mode is deterministic by design. The current implementation is optimized for one incident story and one supported board shape. It should not be described as autonomous root-cause proof for arbitrary production systems.
 
 ## License
 

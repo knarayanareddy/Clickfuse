@@ -5,6 +5,14 @@ import { useTriggerChatTransport } from "@trigger.dev/sdk/chat/react";
 import { FormEvent, useEffect, useMemo, useState, useTransition } from "react";
 import { mintChatAccessToken, startChatSession } from "./actions";
 import { incidentCaseFromVerdict, isIncidentCase } from "../src/lib/incident-case-model";
+import {
+  diffSchemaGuard,
+  errorBudgetSchemaGuard,
+  heatmapSchemaGuard,
+  suspectsSchemaGuard,
+  timelineSchemaGuard,
+  verdictSchemaGuard
+} from "../src/lib/board-validation";
 import { buildIncidentBoard } from "../src/lib/investigation";
 import type { IncidentBoard, IncidentCase } from "../src/lib/types";
 import type { ServiceName } from "../src/lib/types";
@@ -120,12 +128,12 @@ function mergeStreamedBoard(fixture: IncidentBoard, messages: unknown[]): Incide
     const parts = getMessageParts(message);
     for (const part of parts) {
       if (!isDataPart(part)) continue;
-      if (part.type === "data-timeline") board.timeline = part.data as IncidentBoard["timeline"];
-      if (part.type === "data-heatmap") board.heatmap = part.data as IncidentBoard["heatmap"];
-      if (part.type === "data-diff") board.diff = part.data as IncidentBoard["diff"];
-      if (part.type === "data-suspect") board.suspects = part.data as IncidentBoard["suspects"];
-      if (part.type === "data-error-budget") board.errorBudget = part.data as IncidentBoard["errorBudget"];
-      if (part.type === "data-verdict") board.verdict = part.data as IncidentBoard["verdict"];
+      if (part.type === "data-timeline" && timelineSchemaGuard(part.data)) board.timeline = part.data;
+      if (part.type === "data-heatmap" && heatmapSchemaGuard(part.data)) board.heatmap = part.data;
+      if (part.type === "data-diff" && diffSchemaGuard(part.data)) board.diff = part.data;
+      if (part.type === "data-suspect" && suspectsSchemaGuard(part.data)) board.suspects = part.data;
+      if (part.type === "data-error-budget" && errorBudgetSchemaGuard(part.data)) board.errorBudget = part.data;
+      if (part.type === "data-verdict" && verdictSchemaGuard(part.data)) board.verdict = part.data;
     }
   }
   return board;

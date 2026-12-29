@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { incidentCaseFromVerdict, isIncidentCase } from "./incident-case-model.ts";
 import type { IncidentBoard, IncidentCase } from "./types.ts";
@@ -20,7 +20,9 @@ export async function saveIncidentCaseFromVerdict(board: IncidentBoard): Promise
   const incident = incidentCaseFromVerdict(board);
   const existing = await listIncidentCases();
   const next = [incident, ...existing].slice(0, 20);
-  await mkdir(dirname(storePath), { recursive: true });
-  await writeFile(storePath, `${JSON.stringify(next, null, 2)}\n`, "utf8");
+  await mkdir(dirname(storePath), { recursive: true, mode: 0o700 });
+  const tempPath = `${storePath}.${process.pid}.${Date.now()}.tmp`;
+  await writeFile(tempPath, `${JSON.stringify(next, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
+  await rename(tempPath, storePath);
   return incident;
 }
